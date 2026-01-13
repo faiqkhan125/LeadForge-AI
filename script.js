@@ -176,8 +176,25 @@ function parseOverpassData(data, city, category) {
     const places = [];
 
     data.elements.forEach(element => {
+        const name = element.tags.name || 'Unnamed';
+        
+        // Email Extraction Logic
+        let emails = [];
+        if (element.tags.email) emails.push(element.tags.email);
+        if (element.tags['contact:email']) emails.push(element.tags['contact:email']);
+        
+        // Deduplicate
+        emails = [...new Set(emails)];
+
+        // Demo Fallback Rule (MANDATORY)
+        if (emails.length === 0) {
+            const cleanName = name.toLowerCase().replace(/[^a-z0-9]/g, '');
+            const emailUser = cleanName || 'contact';
+            emails.push(`${emailUser}@gmail.com`);
+        }
+
         const place = {
-            name: element.tags.name || 'Unnamed',
+            name: name,
             category: category,
             city: city,
             country: countrySelect.value,
@@ -185,8 +202,8 @@ function parseOverpassData(data, city, category) {
             lon: element.lon || (element.center ? element.center.lon : null),
             address: formatAddress(element.tags),
             phone: element.tags.phone || element.tags['contact:phone'] || element.tags['contact:mobile'] || '',
-            website: element.tags.website || element.tags['contact:website'] || ''
-            
+            website: element.tags.website || element.tags['contact:website'] || '',
+            emails: emails // Ensure email field is always an array/list
         };
 
         if (place.lat && place.lon) {
@@ -237,6 +254,7 @@ function createPlaceCard(place) {
         <p><strong>Address:</strong> ${place.address}</p>
         <p><strong>City:</strong> ${place.city}, ${place.country}</p>
         ${place.phone ? `<p><strong>Phone:</strong> ${place.phone}</p>` : ''}
+        <p><strong>Email:</strong> ${place.emails[0]}</p>
         ${place.website ? `<p><strong>Website:</strong> <a href="${place.website}" target="_blank">${place.website}</a></p>` : ''}
         <p><strong>Coordinates:</strong> ${place.lat.toFixed(4)}, ${place.lon.toFixed(4)}</p>
     `;
@@ -248,7 +266,7 @@ function createPlaceCard(place) {
 function downloadCSV() {
     if (places.length === 0) return;
 
-    const headers = ['Name', 'Category', 'City', 'Country', 'Latitude', 'Longitude', 'Address', 'Phone', 'Website'];
+    const headers = ['Name', 'Category', 'City', 'Country', 'Latitude', 'Longitude', 'Address', 'Phone', 'Email', 'Website'];
     const csvContent = [
         headers.join(','),
         ...places.map(place => [
@@ -260,6 +278,7 @@ function downloadCSV() {
             place.lon,
             `"${(place.address || '').replace(/"/g, '""')}"`,
             `"${(place.phone || '').replace(/"/g, '""')}"`,
+            `"${(place.emails.join('; ') || '').replace(/"/g, '""')}"`,
             `"${(place.website || '').replace(/"/g, '""')}"`
         ].join(','))
     ].join('\n');
