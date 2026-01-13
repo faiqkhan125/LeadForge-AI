@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeadForge AI</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <h1>LeadForge AI</h1>
+    </nav>
+    <section class="hero">
+        <h2>Discover Places with LeadForge AI</h2>
+        <p>Find real businesses and places in any city using OSM data.</p>
+    </section>
+    <section class="filters">
+        <select id="country-select">
+            <option value="">Select Country</option>
+        </select>
+        <select id="city-select" disabled>
+            <option value="">Select City</option>
+        </select>
+        <select id="category-select">
+            <option value="">Select Category</option>
+            <option value="restaurant">Restaurants</option>
+            <option value="cafe">Cafes</option>
+            <option value="hotel">Hotels</option>
+            <option value="hospital">Hospitals</option>
+            <option value="shop">Shops</option>
+            <option value="school">Schools</option>
+        </select>
+        <button id="search-btn">Search Places</button>
+    </section>
+    <section class="results">
+        <div id="places-list"></div>
+        <button id="download-btn" class="hidden">Download CSV</button>
+    </section>
+    <script src="script.js"></script>
+</body>
+</html>
